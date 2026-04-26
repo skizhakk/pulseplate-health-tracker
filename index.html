@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PulsePlate Health Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">P</div>
+          <div>
+            <strong>PulsePlate</strong>
+            <span>Health journal</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Sections">
+          <button class="nav-item active" data-view="dashboard" type="button">Overview</button>
+          <button class="nav-item" data-view="nutrition" type="button">Nutrition</button>
+          <button class="nav-item" data-view="weight" type="button">Weight</button>
+          <button class="nav-item" data-view="activity" type="button">Activity</button>
+          <button class="nav-item" data-view="settings" type="button">Settings</button>
+        </nav>
+
+        <section class="sync-panel">
+          <div>
+            <p class="eyebrow">Apple Health</p>
+            <h2 id="sync-status">Not connected</h2>
+          </div>
+          <button id="connect-health" class="secondary-button" type="button">Link Health App</button>
+          <p id="health-helper" class="helper-text">Checks for a native iOS HealthKit bridge before requesting permissions.</p>
+        </section>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Today</p>
+            <h1>Health Command Center</h1>
+          </div>
+          <div class="topbar-actions">
+            <button id="export-data" class="icon-button" type="button" aria-label="Export data" title="Export data">⇩</button>
+            <label class="icon-button" aria-label="Import data" title="Import data">
+              ⇧
+              <input id="import-data" type="file" accept="application/json" />
+            </label>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard" aria-labelledby="dashboard-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="dashboard-title">Daily progress</h2>
+              <p>Calories, macros, movement, and body trend in one place.</p>
+            </div>
+            <time id="today-label"></time>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>Calories</span>
+              <strong id="calories-total">0</strong>
+              <progress id="calories-progress" max="1" value="0"></progress>
+              <small id="calories-subtitle">0 of 2,100 kcal</small>
+            </article>
+            <article class="metric-card">
+              <span>Protein</span>
+              <strong id="protein-total">0g</strong>
+              <progress id="protein-progress" max="1" value="0"></progress>
+              <small id="protein-subtitle">0 of 140g</small>
+            </article>
+            <article class="metric-card">
+              <span>Water</span>
+              <strong id="water-total">0L</strong>
+              <progress id="water-progress" max="1" value="0"></progress>
+              <small id="water-subtitle">0 of 2.5L</small>
+            </article>
+            <article class="metric-card">
+              <span>Steps</span>
+              <strong id="steps-total">0</strong>
+              <progress id="steps-progress" max="1" value="0"></progress>
+              <small id="steps-subtitle">0 of 8,000</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel span-2">
+              <div class="panel-header">
+                <div>
+                  <h3>Weight trend</h3>
+                  <p>Last 14 entries</p>
+                </div>
+                <strong id="weight-delta">No trend yet</strong>
+              </div>
+              <canvas id="weight-chart" width="900" height="320" aria-label="Weight trend chart"></canvas>
+            </article>
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Macro split</h3>
+                  <p>Today's nutrition balance</p>
+                </div>
+              </div>
+              <div class="macro-bars">
+                <div>
+                  <span>Protein</span>
+                  <div class="bar"><i id="macro-protein"></i></div>
+                </div>
+                <div>
+                  <span>Carbs</span>
+                  <div class="bar"><i id="macro-carbs"></i></div>
+                </div>
+                <div>
+                  <span>Fat</span>
+                  <div class="bar"><i id="macro-fat"></i></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="nutrition" aria-labelledby="nutrition-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="nutrition-title">Nutrition log</h2>
+              <p>Add meals, calories, macros, and hydration.</p>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <form id="meal-form" class="panel form-panel">
+              <h3>Add meal</h3>
+              <label>Meal name <input name="name" required placeholder="Greek yogurt bowl" /></label>
+              <div class="form-row">
+                <label>Calories <input name="calories" type="number" min="0" required placeholder="420" /></label>
+                <label>Protein (g) <input name="protein" type="number" min="0" required placeholder="35" /></label>
+              </div>
+              <div class="form-row">
+                <label>Carbs (g) <input name="carbs" type="number" min="0" required placeholder="48" /></label>
+                <label>Fat (g) <input name="fat" type="number" min="0" required placeholder="12" /></label>
+              </div>
+              <label>Water (L) <input name="water" type="number" min="0" step="0.1" placeholder="0.5" /></label>
+              <button class="primary-button" type="submit">Add to today</button>
+            </form>
+
+            <article class="panel span-2">
+              <div class="panel-header">
+                <div>
+                  <h3>Today's meals</h3>
+                  <p id="meal-count">No meals yet</p>
+                </div>
+                <button id="clear-meals" class="text-button" type="button">Clear today</button>
+              </div>
+              <div id="meal-list" class="item-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="weight" aria-labelledby="weight-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="weight-title">Weight tracking</h2>
+              <p>Log weigh-ins and compare against your target.</p>
+            </div>
+            <div class="unit-switch" role="group" aria-label="Weight unit">
+              <button class="unit-option active" data-weight-unit="lb" type="button">lb</button>
+              <button class="unit-option" data-weight-unit="kg" type="button">kg</button>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <form id="weight-form" class="panel form-panel">
+              <h3>Add weigh-in</h3>
+              <label>Date <input name="date" type="date" required /></label>
+              <label><span class="field-label">Weight (<span data-weight-unit-label>lb</span>)</span><input name="weight" type="number" min="0" step="0.1" required placeholder="176.4" /></label>
+              <label>Height (cm) <input name="heightCm" type="number" min="50" max="260" step="0.1" required placeholder="175" /></label>
+              <label>Notes <textarea name="notes" rows="3" placeholder="Morning weigh-in, post workout"></textarea></label>
+              <button class="primary-button" type="submit">Save weigh-in</button>
+            </form>
+
+            <article class="panel span-2">
+              <div class="panel-header">
+                <div>
+                  <h3>History</h3>
+                  <p id="weight-summary">No entries yet</p>
+                </div>
+              </div>
+              <div id="weight-list" class="item-list"></div>
+            </article>
+
+            <article class="panel bmi-panel">
+              <div class="panel-header">
+                <div>
+                  <h3>BMI condition</h3>
+                  <p id="bmi-summary">Add height and weight to calculate BMI.</p>
+                </div>
+                <strong id="bmi-value">--</strong>
+              </div>
+              <div class="bmi-chart" aria-label="BMI category chart">
+                <div class="bmi-band under"><strong>Underweight</strong><span>BMI 15-18.4</span><em id="bmi-target-under">Target weight: --</em></div>
+                <div class="bmi-band healthy"><strong>Healthy</strong><span>BMI 18.5-24.9</span><em id="bmi-target-healthy">Target weight: --</em></div>
+                <div class="bmi-band over"><strong>Overweight</strong><span>BMI 25-29.9</span><em id="bmi-target-over">Target weight: --</em></div>
+                <div class="bmi-band obese"><strong>Obese</strong><span>BMI 30-40</span><em id="bmi-target-obese">Target weight: --</em></div>
+                <i id="bmi-marker" class="bmi-marker" aria-hidden="true"></i>
+              </div>
+              <div class="bmi-scale">
+                <span>15</span>
+                <span>18.5</span>
+                <span>25</span>
+                <span>30</span>
+                <span>40</span>
+              </div>
+              <p id="bmi-note" class="bmi-note">Target weight is displayed based on the user's entered height. The target weight in each section shows the weight of the person in each BMI scenario.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="activity" aria-labelledby="activity-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="activity-title">Activity & recovery</h2>
+              <p>Track movement, workouts, sleep, and energy.</p>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <form id="activity-form" class="panel form-panel">
+              <h3>Today's activity</h3>
+              <label>Steps <input name="steps" type="number" min="0" required placeholder="8200" /></label>
+              <label>Workout minutes <input name="minutes" type="number" min="0" required placeholder="45" /></label>
+              <label>Sleep hours <input name="sleep" type="number" min="0" max="24" step="0.1" required placeholder="7.5" /></label>
+              <label>Energy <input name="energy" type="range" min="1" max="10" value="7" /></label>
+              <button class="primary-button" type="submit">Update activity</button>
+            </form>
+
+            <article class="panel span-2">
+              <div class="panel-header">
+                <div>
+                  <h3>Recovery snapshot</h3>
+                  <p>Simple signals that pair well with Apple Health imports.</p>
+                </div>
+              </div>
+              <div class="recovery-grid">
+                <div><span>Workout</span><strong id="workout-minutes">0 min</strong></div>
+                <div><span>Sleep</span><strong id="sleep-hours">0h</strong></div>
+                <div><span>Energy</span><strong id="energy-score">0/10</strong></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="settings" aria-labelledby="settings-title">
+          <div class="section-heading">
+            <div>
+              <h2 id="settings-title">Goals & integrations</h2>
+              <p>Set targets and prepare Health app syncing.</p>
+            </div>
+          </div>
+
+          <div class="content-grid">
+            <form id="goals-form" class="panel form-panel">
+              <h3>Daily goals</h3>
+              <label>Calorie goal <input name="calories" type="number" min="1" required /></label>
+              <label>Protein goal (g) <input name="protein" type="number" min="1" required /></label>
+              <label>Water goal (L) <input name="water" type="number" min="0.1" step="0.1" required /></label>
+              <label>Step goal <input name="steps" type="number" min="1" required /></label>
+              <label><span class="field-label">Target weight (<span data-weight-unit-label>lb</span>)</span><input name="targetWeight" type="number" min="0" step="0.1" required /></label>
+              <button class="primary-button" type="submit">Save goals</button>
+            </form>
+
+            <article class="panel span-2">
+              <div class="panel-header">
+                <div>
+                  <h3>Health app bridge</h3>
+                  <p>Designed for native HealthKit permission scopes.</p>
+                </div>
+              </div>
+              <div class="integration-list">
+                <div><strong>Read</strong><span>Body mass, steps, active energy, water, sleep analysis</span></div>
+                <div><strong>Write</strong><span>Dietary energy, macros, water, workouts, body mass</span></div>
+                <div><strong>Status</strong><span id="health-detail">Waiting for permission</span></div>
+              </div>
+              <div id="health-note" class="health-note">
+                Apple Health does not expose data to normal web pages. This app can request HealthKit only when it is packaged inside an iOS app with a native bridge.
+              </div>
+              <button id="simulate-sync" class="secondary-button" type="button">Simulate Health sync</button>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
